@@ -237,33 +237,34 @@ const translations = {
 
 let currentLang = localStorage.getItem('lang') === 'bn' ? 'bn' : 'en';
 
-// Product Catalog
+// Product Catalog: Shahi Doi (Sora), Special Doi, Tok Doi
 const products = [
   {
+    id: 4,
+    nameEn: 'Shahi Doi (Signature Special)',
+    nameBn: 'শাহী দই',
+    weightEn: 'Clay Sora',
+    weightBn: 'মাটির সরা',
+    price: 460,
+    descEn:
+      'Rich, slow-simmered Bogura sora doi with a thick caramel malai crust—pure milk and clay aroma.',
+    descBn:
+      'মাটির সরায় ধীর আঁচে তৈরি ঘন ও সুস্বাদু শাহী দই—খাঁটি দুধের সর ও ক্যারামেলের মিষ্টি ছোঁয়া।',
+    image:
+      'https://i.ibb.co.com/B5Kc6PQv/Whats-App-Image-2026-11-30-at-20-38-32.jpg',
+  },
+  {
     id: 1,
-    nameEn: 'Mishti Doi (Sora)',
-    nameBn: 'মিষ্টি দই',
+    nameEn: 'Special Doi',
+    nameBn: 'স্পেশাল দই',
     weightEn: '600g Clay Sora',
     weightBn: '৬০০ গ্রাম সরা',
     price: 310,
     descEn:
-      'Traditional Bogura mishti doi set in an unglazed clay sora with a delicious caramelized malai crust.',
+      'Traditional Bogura special doi set in an unglazed clay sora with a delicious caramelized malai crust.',
     descBn:
-      'ঐতিহ্যবাহী অগভীর মাটির সরায় তৈরি খাঁটি বগুড়ার মিষ্টি দই। ওপরের অংশে থাকে লোভনীয় ক্যারামেল মালাইয়ের আস্তর।',
+      'ঐতিহ্যবাহী অগভীর মাটির সরায় তৈরি খাঁটি বগুড়ার স্পেশাল দই। ওপরের অংশে থাকে লোভনীয় ক্যারামেল মালাইয়ের আস্তর।',
     image: 'https://i.ibb.co.com/bM8KtfKL/mishti-doi-600-jpg.jpg',
-  },
-  {
-    id: 2,
-    nameEn: 'Mishti Doi (Family Pot)',
-    nameBn: 'মিষ্টি দই - পট আকৃতি',
-    weightEn: '800g Family Pot',
-    weightBn: '৮০০ গ্রাম ফ্যামিলি পট',
-    price: 410,
-    descEn:
-      'Large 800g clay pot pack ideal for family gatherings and guests. Rich milk cream and sweetness.',
-    descBn:
-      'বড় পরিবার বা অতিথি আপ্যায়নের জন্য ৮০০ গ্রামের বিশেষ মাটির হাঁড়ি প্যাক। খাঁটি দুধের সর ও সুমিষ্ট স্বাদ।',
-    image: 'https://i.ibb.co.com/jk3n8kPp/mishti-doi-pot-800-jpg.jpg',
   },
   {
     id: 3,
@@ -277,19 +278,6 @@ const products = [
     descBn:
       'বোরহানি, রায়তা বা স্বাস্থ্যসচেতনদের প্রতিদিনের ডায়েটের জন্য ১০০% খাঁটি ও সতেজ টক দই।',
     image: 'https://i.ibb.co.com/M0zMLTq/tok-doi-800-jpg.jpg',
-  },
-  {
-    id: 4,
-    nameEn: 'Shahi Doi (Signature Special)',
-    nameBn: 'শাহী দই',
-    weightEn: '600g Premium Pot',
-    weightBn: '৬০০ গ্রাম প্রিমিয়াম পট (Signature Special)',
-    price: 460,
-    descEn:
-      'Our premium signature item loaded with thick kheer, caramel glaze, and rich nut toppings.',
-    descBn:
-      'আমাদের প্রিমিয়াম ও রাজকীয় সিগনেচার আইটেম। ঘন ক্ষীর, ক্যারামেল গ্লেজ এবং বাদামের টপিংয়ে ভরপুর অতুলনীয় স্বাদ।',
-    image: 'https://i.ibb.co.com/V0YKxG87/shahi-doi-600-jpg.jpg',
   },
 ];
 
@@ -959,20 +947,13 @@ window.renderCustomerOrdersView = function (mode, titleEl, bodyEl, lang) {
   }
 };
 
-// Render Menu Products
+// Render Menu Products: Shahi Doi -> Special Doi -> Tok Doi side by side
 function renderProducts() {
   const productGrid = document.getElementById('productGrid');
   if (!productGrid) return;
   productGrid.innerHTML = '';
 
-  const positionClassMap = {
-    4: 'featured-top-center',
-    1: 'row-bottom-1',
-    2: 'row-bottom-2',
-    3: 'row-bottom-3',
-  };
-
-  const displayOrderIds = [4, 1, 2, 3];
+  const displayOrderIds = [4, 1, 3];
   const orderedProducts = displayOrderIds
     .map((id) => products.find((p) => p.id === id))
     .filter(Boolean);
@@ -982,10 +963,9 @@ function renderProducts() {
     const weight = currentLang === 'bn' ? product.weightBn : product.weightEn;
     const desc = currentLang === 'bn' ? product.descBn : product.descEn;
     const btnText = translations[currentLang].addToCartBtn;
-    const posClass = positionClassMap[product.id] || '';
 
     const card = document.createElement('div');
-    card.className = `product-card ${posClass}`.trim();
+    card.className = 'product-card';
     card.innerHTML = `
       <img src="${product.image}" alt="${name}" onerror="this.src='https://images.unsplash.com/photo-1589301760014-d929f3979dbc?auto=format&fit=crop&w=600&q=80'" />
       <div class="product-info">
@@ -1095,6 +1075,20 @@ function addToCart(productId) {
     existing.qty += 1;
   } else {
     cart.push({ ...item, qty: 1 });
+  }
+  updateCartUI();
+  openCart();
+}
+
+function addShahiComboToCart() {
+  const shahiProduct = products.find((p) => p.id === 4);
+  if (!shahiProduct) return;
+
+  const existing = cart.find((c) => c.id === 4);
+  if (existing) {
+    existing.qty += 3;
+  } else {
+    cart.push({ ...shahiProduct, qty: 3 });
   }
   updateCartUI();
   openCart();
@@ -1213,6 +1207,7 @@ if (sideMenuOverlay) sideMenuOverlay.addEventListener('click', closeSideMenu);
 window.addEventListener('DOMContentLoaded', () => {
   const savedTheme = localStorage.getItem('theme') || 'light';
   applyTheme(savedTheme);
+  renderProducts();
   changeLanguage(currentLang);
   updateCustomerOrderBadges();
   attachRealtimeListenersForCustomerOrders();
