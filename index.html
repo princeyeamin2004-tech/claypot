@@ -18,7 +18,6 @@
     <!-- Navbar -->
     <header class="navbar">
       <div class="container nav-content">
-        <!-- Left Side: Brand Logo (Home) -->
         <div class="nav-left">
           <a href="#" class="brand">
             <img
@@ -31,7 +30,6 @@
           </a>
         </div>
 
-        <!-- Center: Clean 3-Link Desktop Navigation -->
         <nav class="desktop-nav" aria-label="Primary Navigation">
           <a href="#menu" class="desktop-nav-link" data-translate="deskMenu"
             >Menu</a
@@ -52,7 +50,6 @@
           </button>
         </nav>
 
-        <!-- Right Side: Desktop Quick Controls + Cart + Mobile Hamburger Menu -->
         <div class="nav-right">
           <div class="desktop-quick-controls">
             <button
@@ -101,7 +98,7 @@
       </div>
     </header>
 
-    <!-- Side Navigation Drawer (Mobile / Tablet & Full Menu) -->
+    <!-- Side Navigation Drawer -->
     <div class="side-menu-overlay" id="sideMenuOverlay"></div>
     <aside class="side-menu-drawer" id="sideMenuDrawer">
       <div class="side-menu-header">
@@ -110,7 +107,6 @@
       </div>
 
       <div class="drawer-nav-body" id="drawerAccordionContainer">
-        <!-- 1. Home -->
         <div class="drawer-group">
           <a
             href="#"
@@ -123,7 +119,6 @@
           </a>
         </div>
 
-        <!-- 2. Shop & Orders -->
         <div class="drawer-group" id="groupShopOrders">
           <button
             type="button"
@@ -152,7 +147,6 @@
           </ul>
         </div>
 
-        <!-- 3. Order & Delivery Info -->
         <div class="drawer-group" id="groupOrderDelivery">
           <button
             type="button"
@@ -194,7 +188,6 @@
           </ul>
         </div>
 
-        <!-- 4. Support -->
         <div class="drawer-group" id="groupSupport">
           <button
             type="button"
@@ -236,7 +229,6 @@
           </ul>
         </div>
 
-        <!-- 5. Settings -->
         <div class="drawer-settings" id="drawerSettings">
           <button
             type="button"
@@ -280,7 +272,6 @@
           </div>
         </div>
 
-        <!-- 6. About The Brand -->
         <div class="drawer-group" id="groupAboutBrand">
           <button
             type="button"
@@ -335,7 +326,7 @@
           <img
             src="hero-doi.jpeg"
             alt="Bogura Mishti Doi in Clay Pot and Sora"
-            onerror="this.src='https://images.unsplash.com/photo-1589301760014-d929f3979dbc?auto=format&fit=crop&w=600&q=80'"
+            onerror="this.src='https://images.unsplash.com/photo-1589301760014-d929f3979dbc?auto=format&amp;fit=crop&amp;w=600&amp;q=80'"
           />
         </div>
       </div>
@@ -352,7 +343,7 @@
                 ৩টি শাহী দই কিনলে ১টি রেগুলার স্পেশাল দই ফ্রি!
               </h2>
               <p class="tcp-offer-desc">
-                আগামী বৃহস্পতিবার বগুড়া থেকে আসছে আমাদের দ্বিতীয় চালান। ফ্রি
+                আগামী বৃহস্পতিবার বগুড়া থেকে আসছে আমাদের দ্বিতীয় চালান। ফ্রি
                 স্পেশাল দইটিও থাকছে রেগুলার সাইজের—খাঁটি স্বাদ ও ঘন সরে কোনো আপস
                 নেই। স্টক সীমিত!
               </p>
@@ -362,9 +353,13 @@
               </div>
             </div>
             <div class="tcp-offer-actions">
-              <a href="#menu" class="tcp-btn tcp-btn-primary">
+              <button
+                type="button"
+                class="tcp-btn tcp-btn-primary"
+                onclick="addShahiComboToCart()"
+              >
                 কম্বো অর্ডার করুন
-              </a>
+              </button>
               <a
                 href="https://wa.me/8801898497847"
                 target="_blank"
@@ -374,6 +369,17 @@
                 WhatsApp প্রি-অর্ডার
               </a>
             </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live Right-to-Left Scrolling Ticker (Above Our Signature Collection) -->
+    <section class="tcp-ticker-section" aria-label="Live Pre-Order Updates">
+      <div class="tcp-container">
+        <div class="tcp-ticker-box">
+          <div class="tcp-ticker-viewport">
+            <div class="tcp-ticker-track" id="tcpLiveTickerTrack"></div>
           </div>
         </div>
       </div>
@@ -389,9 +395,7 @@
             clay vessels.
           </p>
         </div>
-        <div class="product-grid" id="productGrid">
-          <!-- Products injected via script.js -->
-        </div>
+        <div class="product-grid" id="productGrid"></div>
       </div>
     </section>
 
@@ -575,8 +579,9 @@
           <h3 data-translate="delTitle">🚚 Delivery &amp; Coverage</h3>
           <p data-translate="delDesc">
             We deliver across
-            <strong>Mohammadpur, Dhanmondi, Lalmatia</strong> and nearby Dhaka
-            zones. Delivery charge is controlled dynamically from admin.
+            <strong>Mohammadpur, Dhanmondi, Lalmatia, Mirpur, Tejgaon</strong>
+            and nearby Dhaka zones. Delivery charge is controlled dynamically
+            from admin.
           </p>
         </div>
       </div>
@@ -586,7 +591,6 @@
     <section class="tcp-section" id="tcp-updates-social">
       <div class="tcp-container">
         <div class="tcp-two-col">
-          <!-- Batch & Delivery Updates -->
           <div class="tcp-panel">
             <div class="tcp-panel-head">
               <h3>চালান ও ডেলিভারি আপডেট</h3>
@@ -594,22 +598,22 @@
             </div>
             <ul class="tcp-update-list">
               <li>
-                <strong>দ্বিতীয় চালান (বৃহস্পতিবার):</strong> বগুড়া থেকে ফ্রেশ
-                শাহী দই, স্পেশাল দই ও টক দই আসছে। প্রি-অর্ডার ওপেন আছে।
+                <strong>পরবর্তী চালান আগামী বৃহস্পতিবার:</strong> বগুড়া থেকে
+                ফ্রেশ শাহী দই, স্পেশাল দই, ক্ষীরসা ও টক দই আসছে। প্রি-অর্ডার
+                ওপেন আছে।
               </li>
               <li>
-                <strong>অফার শর্ত:</strong> ৩টি শাহী দইয়ের সাথে ১টি রেগুলার
-                সাইজের স্পেশাল দই ফ্রি (নির্দিষ্ট ব্যাচ/স্টক থাকা পর্যন্ত)।
+                <strong>অফার শর্ত:</strong> ৩টি শাহী দইয়ের সাথে ১টি রেগুলার
+                সাইজের স্পেশাল দই ফ্রি ।
               </li>
               <li>
                 <strong>ডেলিভারি ও পেমেন্ট:</strong> মোহাম্মদপুর, ধানমন্ডি,
-                লালমাটিয়া ও ঢাকার নির্ধারিত এলাকায় ডেলিভারি; bKash, Nagad,
+                লালমাটিয়া ও ঢাকার নির্ধারিত এলাকায় ডেলিভারি; bKash, Nagad,
                 Rocket ও COD সুবিধা।
               </li>
             </ul>
           </div>
 
-          <!-- Social & Quick Connect Cards -->
           <div class="tcp-panel">
             <div class="tcp-panel-head">
               <h3>আমাদের সাথে যুক্ত থাকুন</h3>
@@ -625,7 +629,7 @@
                 <div class="tcp-social-icon fb">f</div>
                 <div class="tcp-social-info">
                   <strong>Facebook Page</strong>
-                  <span>রিলস, নতুন অফার ও লাইভ আপডেট</span>
+                  <span> নতুন অফার ও লাইভ আপডেট</span>
                 </div>
                 <span class="tcp-arrow">→</span>
               </a>
@@ -652,7 +656,7 @@
               >
                 <div class="tcp-social-icon web">🌐</div>
                 <div class="tcp-social-info">
-                  <strong>ওয়েবসাইট ও মেনু</strong>
+                  <strong>ওয়েবসাইট ও মেনু</strong>
                   <span>সরাসরি অর্ডার ও প্রোডাক্ট কালেকশন</span>
                 </div>
                 <span class="tcp-arrow">→</span>
@@ -916,7 +920,6 @@
       <div id="customerOrdersBody"></div>
     </div>
 
-    <!-- Firebase Compat SDKs for Realtime Database -->
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 

@@ -1,13 +1,11 @@
-// WhatsApp, Delivery & Storage Configuration
 const WHATSAPP_NUMBER = '8801898497847';
-const DEFAULT_DELIVERY_FEE = 0; // 0 = Free Delivery at launch; change to 60 for ৳60
+const DEFAULT_DELIVERY_FEE = 0;
 const DELIVERY_FEE_STORAGE_KEY = 'clayPotDeliveryFee';
 const FIREBASE_DELIVERY_FEE_PATH = 'clayPotSettings/deliveryFee';
 const CUSTOMER_ORDERS_KEY = 'clayPotCustomerOrders';
 const FIREBASE_ORDERS_PATH = 'clayPotOrders';
 const FIREBASE_ORDER_STATUS_PATH = 'clayPotOrderStatus';
 
-// Firebase Configuration (`the-clay-pot` Realtime Database)
 const firebaseConfig = {
   apiKey: 'AIzaSyDucXr5F3nd5rmSUGz-EwsxpB2e9517k_Q',
   authDomain: 'the-clay-pot.firebaseapp.com',
@@ -22,9 +20,7 @@ const firebaseConfig = {
 let rtdb = null;
 try {
   if (typeof firebase !== 'undefined') {
-    if (!firebase.apps.length) {
-      firebase.initializeApp(firebaseConfig);
-    }
+    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
     rtdb = firebase.database();
   }
 } catch (err) {
@@ -39,7 +35,6 @@ let currentDeliveryFee = (() => {
   return DEFAULT_DELIVERY_FEE;
 })();
 
-// Translations Dictionary (English & Bengali)
 const translations = {
   en: {
     deskMenu: 'Menu',
@@ -237,68 +232,127 @@ const translations = {
 
 let currentLang = localStorage.getItem('lang') === 'bn' ? 'bn' : 'en';
 
-// Product Catalog: Shahi Doi (Sora), Special Doi, Tok Doi
+const FALLBACK_DOI_IMAGE =
+  'https://images.unsplash.com/photo-1589301760014-d929f3979dbc?auto=format&fit=crop&w=600&q=80';
+
 const products = [
   {
-    id: 4,
-    nameEn: 'Shahi Doi (Signature Special)',
-    nameBn: 'শাহী দই',
-    weightEn: 'Clay Sora',
-    weightBn: 'মাটির সরা',
+    id: 1,
+    nameEn: 'Shahi Dahi Sora',
+    nameBn: 'শাহী দই সরা',
+    weightEn: '600 gm',
+    weightBn: '৬০০ গ্রাম',
     price: 460,
     descEn:
-      'Rich, slow-simmered Bogura sora doi with a thick caramel malai crust—pure milk and clay aroma.',
+      'Rich, slow-baked Bogura sora doi with a thick caramel malai crust—pure milk and clay aroma.',
     descBn:
       'মাটির সরায় ধীর আঁচে তৈরি ঘন ও সুস্বাদু শাহী দই—খাঁটি দুধের সর ও ক্যারামেলের মিষ্টি ছোঁয়া।',
     image:
       'https://i.ibb.co.com/B5Kc6PQv/Whats-App-Image-2026-11-30-at-20-38-32.jpg',
   },
   {
-    id: 1,
-    nameEn: 'Special Doi',
-    nameBn: 'স্পেশাল দই',
-    weightEn: '600g Clay Sora',
-    weightBn: '৬০০ গ্রাম সরা',
+    id: 2,
+    nameEn: 'Special Dahi Sora',
+    nameBn: 'স্পেশাল দই সরা',
+    weightEn: '600 gm',
+    weightBn: '৬০০ গ্রাম',
     price: 310,
     descEn:
-      'Traditional Bogura special doi set in an unglazed clay sora with a delicious caramelized malai crust.',
+      'Traditional Bogura special doi set in an unglazed clay sora with a caramelized malai crust.',
     descBn:
-      'ঐতিহ্যবাহী অগভীর মাটির সরায় তৈরি খাঁটি বগুড়ার স্পেশাল দই। ওপরের অংশে থাকে লোভনীয় ক্যারামেল মালাইয়ের আস্তর।',
+      'ঐতিহ্যবাহী অগভীর মাটির সরায় তৈরি খাঁটি বগুড়ার স্পেশাল দই ও ঘন সরের আস্তর।',
     image: 'https://i.ibb.co.com/bM8KtfKL/mishti-doi-600-jpg.jpg',
   },
   {
     id: 3,
-    nameEn: 'Tok Doi (Natural)',
-    nameBn: 'টক দই',
-    weightEn: '800g Natural Pot',
-    weightBn: '৮০০ গ্রাম প্রাকৃতিক দই',
-    price: 290,
+    nameEn: 'Special Khirsha',
+    nameBn: 'স্পেশাল ক্ষীরসা',
+    weightEn: '750 gm',
+    weightBn: '৭৫০ গ্রাম',
+    price: 550,
     descEn:
-      '100% pure and fresh sour yogurt set in earthenware, perfect for borhani, raita, or daily diet.',
+      'Slow-reduced pure milk khirsha with rich Bogura texture, ideal for desserts and gifting.',
     descBn:
-      'বোরহানি, রায়তা বা স্বাস্থ্যসচেতনদের প্রতিদিনের ডায়েটের জন্য ১০০% খাঁটি ও সতেজ টক দই।',
-    image: 'https://i.ibb.co.com/M0zMLTq/tok-doi-800-jpg.jpg',
+      'বিশুদ্ধ দুধ জ্বাল দিয়ে তৈরি ঘন ও সুস্বাদু বগুড়ার স্পেশাল ক্ষীরসা।',
+    image: 'https://i.ibb.co.com/8DcwmDC4/Bogura-Special-Khirsha.jpg',
+  },
+  {
+    id: 4,
+    nameEn: 'Special Family Pot',
+    nameBn: 'স্পেশাল ফ্যামিলি পট',
+    weightEn: '1800 gm',
+    weightBn: '১৮০০ গ্রাম',
+    price: 890,
+    descEn:
+      'Large family-size clay pot of authentic Bogura Mishti Doi for gatherings and celebrations.',
+    descBn:
+      'পরিবার বা বিশেষ অনুষ্ঠানের জন্য বড় সাইজের মাটির পাত্রে খাঁটি বগুড়ার মিষ্টি দই।',
+    image: 'https://i.ibb.co.com/sJsrkY1Q/Special-Doi-Family-Pot.jpg',
+  },
+  {
+    id: 5,
+    nameEn: 'Tok Dahi Plastic Pot',
+    nameBn: 'টক দই (প্লাস্টিক পট)',
+    weightEn: '500 gm',
+    weightBn: '৫০০ গ্রাম',
+    price: 250,
+    descEn:
+      'Fresh, natural sour yogurt in a convenient 500 gm tub for borhani, raita, and daily meals.',
+    descBn:
+      'বোরহানি, রায়তা বা দৈনন্দিন খাবারের জন্য ৫০০ গ্রাম পাত্রে সতেজ প্রাকৃতিক টক দই।',
+    image: 'https://i.ibb.co.com/rRC0WZrp/Tok-Doi-Plastic.jpg',
+  },
+  {
+    id: 6,
+    nameEn: 'Tok Dahi Clay Pot',
+    nameBn: 'টক দই (মাটির পাত্র)',
+    weightEn: '1000 gm',
+    weightBn: '১০০০ গ্রাম',
+    price: 450,
+    descEn:
+      '100% pure sour yogurt set in a 1000 gm earthenware pot for rich aroma and freshness.',
+    descBn: '১০০০ গ্রাম মাটির পাত্রে পাতা সতেজ ও ঘন প্রাকৃতিক টক দই।',
+    image: 'https://i.ibb.co.com/gbc0n3VP/Tok-Doi-Clay-Pot.jpg',
+  },
+  {
+    id: 7,
+    nameEn: 'Cup Dahi',
+    nameBn: 'কাপ দই',
+    weightEn: 'x20 Cups',
+    weightBn: '২০ কাপ',
+    price: 800,
+    descEn:
+      'Pack of 20 individual serving cups of creamy Bogura doi—great for events and offices.',
+    descBn:
+      'ইভেন্ট, দাওয়াত বা অফিসের জন্য ২০টি আলাদা সার্ভিং কাপে সুস্বাদু দইয়ের প্যাক।',
+    image: 'https://i.ibb.co.com/PvSXJvz1/Cup-Doi.jpg',
   },
 ];
 
 let cart = [];
 
-// ==========================================
-// DYNAMIC DELIVERY FEE SYNC
-// ==========================================
+const TICKER_MESSAGES = [
+  '🍯 বৃহস্পতিবারের চালান: ৩টি শাহী দই সরা (৬০০ গ্রাম) কিনলে ১টি রেগুলার স্পেশাল দই সরা ফ্রি!',
+  '🚚 মোহাম্মদপুর, ধানমন্ডি ও লালমাটিয়ায় ফ্রেশ ব্যাচ ডেলিভারি চলছে',
+  '💳 bKash, Nagad, Rocket ও Cash on Delivery (COD) সুবিধা চালু',
+  '✨ ৭টি সিগনেচার আইটেম: শাহী দই সরা, স্পেশাল দই সরা, ক্ষীরসা, ফ্যামিলি পট, টক দই ও কাপ দই',
+];
+
+function renderLiveTicker() {
+  const track = document.getElementById('tcpLiveTickerTrack');
+  if (!track) return;
+  const items = [...TICKER_MESSAGES, ...TICKER_MESSAGES];
+  track.innerHTML = items
+    .map((text) => `<span class="tcp-ticker-item">${text}</span>`)
+    .join('');
+}
+
 function formatDeliveryChargeLabel(fee, lang) {
-  if (fee <= 0) {
-    return lang === 'bn' ? 'ফ্রি (৳০)' : 'Free (৳0)';
-  }
-  return `৳${fee}`;
+  return fee <= 0 ? (lang === 'bn' ? 'ফ্রি (৳০)' : 'Free (৳0)') : `৳${fee}`;
 }
 
 function attachDeliveryFeeListener() {
-  if (!rtdb) {
-    updateCartUI();
-    return;
-  }
-
+  if (!rtdb) return updateCartUI();
   rtdb.ref(FIREBASE_DELIVERY_FEE_PATH).on('value', (snap) => {
     if (snap.exists() && snap.val() !== null && snap.val() !== '') {
       const parsed = Number(snap.val());
@@ -317,9 +371,6 @@ function attachDeliveryFeeListener() {
   });
 }
 
-// ==========================================
-// STRICT INPUT VALIDATION (NAME, PHONE, ADDRESS)
-// ==========================================
 const FAKE_NAME_BLOCKLIST = new Set([
   'xyz',
   'abc',
@@ -361,56 +412,42 @@ function validatePersonName(rawValue, fieldType = 'first') {
       : isBn
       ? 'নামের শেষ অংশ'
       : 'Last name';
-
-  if (!value) {
+  if (!value)
     return {
       valid: false,
       message: isBn ? `${label} অবশ্যই লিখতে হবে।` : `${label} is required.`,
     };
-  }
-
-  if (value.length < 2 || value.length > 35) {
+  if (value.length < 2 || value.length > 35)
     return {
       valid: false,
       message: isBn
         ? `${label} কমপক্ষে ২ অক্ষরের হতে হবে।`
         : `${label} must be between 2 and 35 characters.`,
     };
-  }
-
-  const validCharsRegex =
-    /^[A-Za-z\u0980-\u09FF]+(?:[ .'-][A-Za-z\u0980-\u09FF]+)*$/;
-  if (!validCharsRegex.test(value)) {
+  if (
+    !/^[A-Za-z\u0980-\u09FF]+(?:[ .'-][A-Za-z\u0980-\u09FF]+)*$/.test(value)
+  ) {
     return {
       valid: false,
       message: isBn
-        ? `${label}-এ সংখ্যা (123) বা অপ্রয়োজনীয় চিহ্ন ব্যবহার করা যাবে না।`
-        : `${label} cannot contain numbers (123) or invalid symbols.`,
+        ? `${label}-এ সংখ্যা বা অপ্রয়োজনীয় চিহ্ন ব্যবহার করা যাবে না।`
+        : `${label} cannot contain numbers or invalid symbols.`,
     };
   }
-
   const normalizedLower = value
     .toLowerCase()
     .replace(/[^a-z\u0980-\u09FF]/g, '');
-
-  if (FAKE_NAME_BLOCKLIST.has(normalizedLower)) {
+  if (
+    FAKE_NAME_BLOCKLIST.has(normalizedLower) ||
+    /^(.)\1+$/.test(normalizedLower)
+  ) {
     return {
       valid: false,
       message: isBn
-        ? `দয়া করে আপনার আসল ${label} লিখুন (XYZ বা Test গ্রহণযোগ্য নয়)।`
-        : `Please enter your real ${label.toLowerCase()} (XYZ or Test is not allowed).`,
+        ? `দয়া করে আপনার আসল ${label} লিখুন।`
+        : `Please enter your real ${label.toLowerCase()}.`,
     };
   }
-
-  if (/^(.)\1+$/.test(normalizedLower)) {
-    return {
-      valid: false,
-      message: isBn
-        ? `দয়া করে একটি সঠিক ${label} দিন।`
-        : `Please enter a valid ${label.toLowerCase()}.`,
-    };
-  }
-
   return { valid: true, formatted: value };
 }
 
@@ -425,131 +462,25 @@ const COUNTRY_PHONE_RULES = {
         /^(\d)\1{7}$/.test(subscriber) ||
         subscriber === '12345678' ||
         subscriber === '87654321'
-      ) {
+      )
         return null;
-      }
       return `+880${local11.slice(1)}`;
     },
     hintEn: 'Enter a valid 11-digit BD mobile number (e.g., 017XXXXXXXX).',
     hintBn: 'সঠিক ১১ ডিজিটের বাংলাদেশি মোবাইল নম্বর দিন (যেমন: 017XXXXXXXX)।',
-  },
-  '+91': {
-    validate: (digits) => {
-      const clean =
-        digits.length === 11 && digits.startsWith('0')
-          ? digits.slice(1)
-          : digits;
-      if (!/^[6-9]\d{9}$/.test(clean) || /^(\d)\1{9}$/.test(clean)) return null;
-      return `+91${clean}`;
-    },
-    hintEn: 'Enter a valid 10-digit Indian mobile number.',
-    hintBn: 'সঠিক ১০ ডিজিটের ভারতীয় মোবাইল নম্বর দিন।',
-  },
-  '+966': {
-    validate: (digits) => {
-      const clean =
-        digits.length === 10 && digits.startsWith('0')
-          ? digits.slice(1)
-          : digits;
-      if (!/^5\d{8}$/.test(clean) || /^(\d)\1{8}$/.test(clean)) return null;
-      return `+966${clean}`;
-    },
-    hintEn: 'Enter a valid 9-digit Saudi number (5XXXXXXXX).',
-    hintBn: 'সঠিক ৯ ডিজিটের সৌদি নম্বর দিন (5XXXXXXXX)।',
-  },
-  '+971': {
-    validate: (digits) => {
-      const clean =
-        digits.length === 10 && digits.startsWith('0')
-          ? digits.slice(1)
-          : digits;
-      if (!/^5\d{8}$/.test(clean) || /^(\d)\1{8}$/.test(clean)) return null;
-      return `+971${clean}`;
-    },
-    hintEn: 'Enter a valid 9-digit UAE number (5XXXXXXXX).',
-    hintBn: 'সঠিক ৯ ডিজিটের আরব আমিরাত নম্বর দিন (5XXXXXXXX)।',
-  },
-  '+974': {
-    validate: (digits) => {
-      if (!/^[3567]\d{7}$/.test(digits) || /^(\d)\1{7}$/.test(digits))
-        return null;
-      return `+974${digits}`;
-    },
-    hintEn: 'Enter a valid 8-digit Qatar mobile number.',
-    hintBn: 'সঠিক ৮ ডিজিটের কাতার মোবাইল নম্বর দিন।',
-  },
-  '+965': {
-    validate: (digits) => {
-      if (!/^[569]\d{7}$/.test(digits) || /^(\d)\1{7}$/.test(digits))
-        return null;
-      return `+965${digits}`;
-    },
-    hintEn: 'Enter a valid 8-digit Kuwait mobile number.',
-    hintBn: 'সঠিক ৮ ডিজিটের কুয়েত মোবাইল নম্বর দিন।',
-  },
-  '+968': {
-    validate: (digits) => {
-      if (!/^[79]\d{7}$/.test(digits) || /^(\d)\1{7}$/.test(digits))
-        return null;
-      return `+968${digits}`;
-    },
-    hintEn: 'Enter a valid 8-digit Oman mobile number.',
-    hintBn: 'সঠিক ৮ ডিজিটের ওমান মোবাইল নম্বর দিন।',
-  },
-  '+60': {
-    validate: (digits) => {
-      const clean = digits.startsWith('0') ? digits.slice(1) : digits;
-      if (!/^1\d{8,9}$/.test(clean) || /^(\d)\1+$/.test(clean)) return null;
-      return `+60${clean}`;
-    },
-    hintEn: 'Enter a valid Malaysian mobile number.',
-    hintBn: 'সঠিক মালয়েশিয়ান মোবাইল নম্বর দিন।',
-  },
-  '+65': {
-    validate: (digits) => {
-      if (!/^[89]\d{7}$/.test(digits) || /^(\d)\1{7}$/.test(digits))
-        return null;
-      return `+65${digits}`;
-    },
-    hintEn: 'Enter a valid 8-digit Singapore mobile number.',
-    hintBn: 'সঠিক ৮ ডিজিটের সিঙ্গাপুর মোবাইল নম্বর দিন।',
-  },
-  '+44': {
-    validate: (digits) => {
-      const clean =
-        digits.length === 11 && digits.startsWith('0')
-          ? digits.slice(1)
-          : digits;
-      if (!/^7\d{9}$/.test(clean) || /^(\d)\1{9}$/.test(clean)) return null;
-      return `+44${clean}`;
-    },
-    hintEn: 'Enter a valid UK mobile number (7XXXXXXXXX).',
-    hintBn: 'সঠিক ইউকে মোবাইল নম্বর দিন (7XXXXXXXXX)।',
-  },
-  '+1': {
-    validate: (digits) => {
-      if (!/^[2-9]\d{9}$/.test(digits) || /^(\d)\1{9}$/.test(digits))
-        return null;
-      return `+1${digits}`;
-    },
-    hintEn: 'Enter a valid 10-digit US/Canada phone number.',
-    hintBn: 'সঠিক ১০ ডিজিটের US/Canada ফোন নম্বর দিন।',
   },
 };
 
 function validateInternationalPhone(countryCode, rawPhone) {
   const isBn = currentLang === 'bn';
   const digitsOnly = (rawPhone || '').replace(/\D/g, '');
-
-  if (!digitsOnly) {
+  if (!digitsOnly)
     return {
       valid: false,
       message: isBn
         ? 'ফোন নম্বর অবশ্যই দিতে হবে।'
         : 'Phone number is required.',
     };
-  }
-
   const rule = COUNTRY_PHONE_RULES[countryCode];
   if (!rule) {
     if (
@@ -566,70 +497,38 @@ function validateInternationalPhone(countryCode, rawPhone) {
     }
     return { valid: true, formatted: `${countryCode}${digitsOnly}` };
   }
-
   const normalized = rule.validate(digitsOnly);
-  if (!normalized) {
-    return {
-      valid: false,
-      message: isBn ? rule.hintBn : rule.hintEn,
-    };
-  }
-
-  return { valid: true, formatted: normalized };
+  return normalized
+    ? { valid: true, formatted: normalized }
+    : { valid: false, message: isBn ? rule.hintBn : rule.hintEn };
 }
 
 function validateDeliveryAddress(rawAddress) {
   const isBn = currentLang === 'bn';
   const value = (rawAddress || '').trim().replace(/\s+/g, ' ');
-
-  if (!value) {
+  if (!value)
     return {
       valid: false,
       message: isBn
         ? 'ডেলিভারির পূর্ণ ঠিকানা লিখুন।'
         : 'Delivery address is required.',
     };
-  }
-
-  if (value.length < 8) {
+  if (value.length < 8)
     return {
       valid: false,
       message: isBn
         ? 'দয়া করে বাসা, রোড ও এলাকার নামসহ পূর্ণ ঠিকানা দিন।'
-        : 'Please provide a complete address (House, Road, and Area).',
+        : 'Please provide a complete address.',
     };
-  }
-
-  const lower = value.toLowerCase();
-  if (
-    FAKE_NAME_BLOCKLIST.has(lower) ||
-    /^(.)\1+$/.test(lower.replace(/\s/g, ''))
-  ) {
-    return {
-      valid: false,
-      message: isBn
-        ? 'দয়া করে সঠিক ডেলিভারি ঠিকানা লিখুন।'
-        : 'Please enter a valid delivery address.',
-    };
-  }
-
   return { valid: true, formatted: value };
 }
 
 function setFieldValidationState(inputEl, errorEl, result) {
   if (!inputEl || !errorEl) return;
-  if (result.valid) {
-    inputEl.classList.remove('input-invalid');
-    errorEl.textContent = '';
-  } else {
-    inputEl.classList.add('input-invalid');
-    errorEl.textContent = result.message;
-  }
+  inputEl.classList.toggle('input-invalid', !result.valid);
+  errorEl.textContent = result.valid ? '' : result.message;
 }
 
-// ==========================================
-// ORDER STATUS NORMALIZATION, NOTIFICATION & LIVE SYNC
-// ==========================================
 function normalizeOrderStatus(rawStatus) {
   const s = String(rawStatus || 'Pending')
     .trim()
@@ -641,9 +540,8 @@ function normalizeOrderStatus(rawStatus) {
     s === 'dropped off' ||
     s === 'drop off' ||
     s === 'completed'
-  ) {
+  )
     return 'Delivered';
-  }
   if (s === 'cancelled' || s === 'canceled') return 'Cancelled';
   if (s === 'confirmed' || s === 'accepted') return 'Confirmed';
   return 'Pending';
@@ -656,18 +554,14 @@ function isFinalOrHistoryStatus(status) {
 
 function getStatusBadgeInfo(status, t) {
   const norm = normalizeOrderStatus(status);
-  if (norm === 'Pending') {
+  if (norm === 'Pending')
     return { text: t.statusPending, cssClass: 'status-pending' };
-  }
-  if (norm === 'Processing') {
+  if (norm === 'Processing')
     return { text: t.statusProcessing, cssClass: 'status-processing' };
-  }
-  if (norm === 'Delivered') {
+  if (norm === 'Delivered')
     return { text: t.statusDelivered, cssClass: 'status-delivered' };
-  }
-  if (norm === 'Cancelled') {
+  if (norm === 'Cancelled')
     return { text: t.statusCancelled, cssClass: 'status-cancelled' };
-  }
   return { text: t.statusConfirmed, cssClass: 'status-confirmed' };
 }
 
@@ -682,54 +576,26 @@ function showCustomerStatusAlert(orderId, newStatus) {
     currentLang === 'bn'
       ? `অর্ডার ${orderId} এর স্ট্যাটাস আপডেট হয়েছে: ${badgeInfo.text}`
       : `Order ${orderId} status updated: ${badgeInfo.text}`;
-
   let banner = document.getElementById('liveOrderStatusBanner');
   if (!banner) {
     banner = document.createElement('div');
     banner.id = 'liveOrderStatusBanner';
-    banner.style.cssText = [
-      'position: fixed',
-      'bottom: 20px',
-      'right: 20px',
-      'z-index: 2500',
-      'background: var(--surface, #fff)',
-      'color: var(--espresso, #2c1e16)',
-      'border: 1px solid var(--border, #e2d6c8)',
-      'border-left: 4px solid var(--terracotta, #b85d3b)',
-      'box-shadow: 0 10px 28px rgba(0,0,0,0.16)',
-      'padding: 12px 16px',
-      'border-radius: 10px',
-      'font-size: 0.88rem',
-      'font-weight: 600',
-      'max-width: 340px',
-    ].join(';');
+    banner.style.cssText =
+      'position:fixed;bottom:20px;right:20px;z-index:2500;background:var(--surface,#fff);color:var(--espresso,#2f1a0f);border:1px solid var(--border,#e8dacb);border-left:4px solid var(--terracotta,#b85d3b);box-shadow:0 10px 28px rgba(0,0,0,0.16);padding:12px 16px;border-radius:10px;font-size:0.88rem;font-weight:600;max-width:340px;';
     document.body.appendChild(banner);
   }
-
   banner.textContent = msgText;
   banner.style.display = 'block';
-
   clearTimeout(window.__orderBannerTimer);
   window.__orderBannerTimer = setTimeout(() => {
-    if (banner) banner.style.display = 'none';
+    banner.style.display = 'none';
   }, 5000);
-
-  if (
-    typeof Notification !== 'undefined' &&
-    Notification.permission === 'granted'
-  ) {
-    try {
-      new Notification('The Clay Pot', { body: msgText });
-    } catch {}
-  }
 }
 
 function syncOrderStatusLocally(orderId, nextStatus, shouldNotify = true) {
   const normalized = normalizeOrderStatus(nextStatus);
   let changed = false;
-
-  const customerList = getCustomerOrders();
-  const updatedCustomerList = customerList.map((ord) => {
+  const updated = getCustomerOrders().map((ord) => {
     if (
       ord.orderId === orderId &&
       normalizeOrderStatus(ord.status) !== normalized
@@ -739,26 +605,10 @@ function syncOrderStatusLocally(orderId, nextStatus, shouldNotify = true) {
     }
     return ord;
   });
-
   if (changed) {
-    localStorage.setItem(
-      CUSTOMER_ORDERS_KEY,
-      JSON.stringify(updatedCustomerList)
-    );
+    localStorage.setItem(CUSTOMER_ORDERS_KEY, JSON.stringify(updated));
     updateCustomerOrderBadges();
-    if (shouldNotify) {
-      showCustomerStatusAlert(orderId, normalized);
-    }
-  }
-
-  const modal = document.getElementById('customerOrdersModal');
-  if (modal && modal.style.display === 'block') {
-    const mode = modal.dataset.currentMode || 'active';
-    const titleEl = document.getElementById('customerOrdersTitle');
-    const bodyEl = document.getElementById('customerOrdersBody');
-    if (titleEl && bodyEl) {
-      window.renderCustomerOrdersView(mode, titleEl, bodyEl, currentLang);
-    }
+    if (shouldNotify) showCustomerStatusAlert(orderId, normalized);
   }
 }
 
@@ -766,16 +616,13 @@ const activeCustomerStatusListeners = new Set();
 
 function attachRealtimeListenersForCustomerOrders() {
   if (!rtdb) return;
-  const orders = getCustomerOrders();
-  orders.forEach((ord) => {
+  getCustomerOrders().forEach((ord) => {
     if (!ord || !ord.orderId) return;
     const key = getOrderFirebaseKey(ord.orderId);
     if (activeCustomerStatusListeners.has(key)) return;
     activeCustomerStatusListeners.add(key);
-
     let isFirstSnapshot = true;
-    const ref = rtdb.ref(`${FIREBASE_ORDER_STATUS_PATH}/${key}`);
-    ref.on('value', (snap) => {
+    rtdb.ref(`${FIREBASE_ORDER_STATUS_PATH}/${key}`).on('value', (snap) => {
       if (snap.exists() && snap.val()) {
         syncOrderStatusLocally(ord.orderId, snap.val(), !isFirstSnapshot);
         isFirstSnapshot = false;
@@ -784,25 +631,13 @@ function attachRealtimeListenersForCustomerOrders() {
   });
 }
 
-// ==========================================
-// FIREBASE & LOCALSTORAGE ORDER PERSISTENCE
-// ==========================================
 async function saveOrderToFirebaseRealtime(orderObj) {
+  if (!rtdb) throw new Error('Realtime Database is not initialized');
   const initialStatus = normalizeOrderStatus(orderObj.status || 'Pending');
-  const normalizedOrder = {
-    ...orderObj,
-    status: initialStatus,
-  };
-
-  if (!rtdb) {
-    throw new Error('Realtime Database is not initialized');
-  }
-
-  const safeKey = getOrderFirebaseKey(normalizedOrder.orderId);
-  await rtdb.ref(`${FIREBASE_ORDERS_PATH}/${safeKey}`).set({
-    ...normalizedOrder,
-    createdAt: Date.now(),
-  });
+  const safeKey = getOrderFirebaseKey(orderObj.orderId);
+  await rtdb
+    .ref(`${FIREBASE_ORDERS_PATH}/${safeKey}`)
+    .set({ ...orderObj, status: initialStatus, createdAt: Date.now() });
   await rtdb.ref(`${FIREBASE_ORDER_STATUS_PATH}/${safeKey}`).set(initialStatus);
 }
 
@@ -826,148 +661,95 @@ function saveCustomerOrder(orderObj) {
 }
 
 function clearCustomerOrdersHistory() {
-  const orders = getCustomerOrders();
-  const remainingActive = orders.filter(
+  const remaining = getCustomerOrders().filter(
     (ord) => !isFinalOrHistoryStatus(ord.status)
   );
-  localStorage.setItem(CUSTOMER_ORDERS_KEY, JSON.stringify(remainingActive));
+  localStorage.setItem(CUSTOMER_ORDERS_KEY, JSON.stringify(remaining));
   updateCustomerOrderBadges();
-
   const titleEl = document.getElementById('customerOrdersTitle');
   const bodyEl = document.getElementById('customerOrdersBody');
-  if (titleEl && bodyEl) {
-    renderCustomerOrdersView('history', titleEl, bodyEl, currentLang);
-  }
+  if (titleEl && bodyEl)
+    window.renderCustomerOrdersView('history', titleEl, bodyEl, currentLang);
 }
 
 function updateCustomerOrderBadges() {
   const orders = getCustomerOrders();
-  const activeOrders = orders.filter(
-    (ord) => !isFinalOrHistoryStatus(ord.status)
+  const activeCount = String(
+    orders.filter((ord) => !isFinalOrHistoryStatus(ord.status)).length
   );
-  const historyOrders = orders.filter((ord) =>
-    isFinalOrHistoryStatus(ord.status)
+  const historyCount = String(
+    orders.filter((ord) => isFinalOrHistoryStatus(ord.status)).length
   );
-
-  const activeBadgeText = String(activeOrders.length);
-  const historyBadgeText = String(historyOrders.length);
-
-  const activeCountEl = document.getElementById('activeOrdersCount');
-  const desktopActiveCountEl = document.getElementById(
-    'desktopActiveOrdersCount'
-  );
-  const historyCountEl = document.getElementById('historyOrdersCount');
-
-  if (activeCountEl) activeCountEl.textContent = activeBadgeText;
-  if (desktopActiveCountEl) desktopActiveCountEl.textContent = activeBadgeText;
-  if (historyCountEl) historyCountEl.textContent = historyBadgeText;
-}
-
-function formatOrderItemsText(items) {
-  if (!Array.isArray(items) || items.length === 0) return '-';
-  return items.map((i) => `${i.name} × ${i.qty}`).join(', ');
+  const a1 = document.getElementById('activeOrdersCount');
+  const a2 = document.getElementById('desktopActiveOrdersCount');
+  const h1 = document.getElementById('historyOrdersCount');
+  if (a1) a1.textContent = activeCount;
+  if (a2) a2.textContent = activeCount;
+  if (h1) h1.textContent = historyCount;
 }
 
 function renderOrderCardHtml(order, t) {
   const badgeInfo = getStatusBadgeInfo(order.status, t);
+  const itemsText = Array.isArray(order.items)
+    ? order.items.map((i) => `${i.name} × ${i.qty}`).join(', ')
+    : '-';
   return `
     <div class="order-record-card">
       <div class="order-record-top">
-        <strong style="color: var(--terracotta);">${t.orderIdLabel}: ${
-    order.orderId
-  }</strong>
-        <span class="order-status-badge ${badgeInfo.cssClass}">${
-    badgeInfo.text
-  }</span>
+        <strong style="color: var(--terracotta);">${t.orderIdLabel}: ${order.orderId}</strong>
+        <span class="order-status-badge ${badgeInfo.cssClass}">${badgeInfo.text}</span>
       </div>
-      <p style="margin-bottom: 4px;"><strong>${
-        t.itemsLabel
-      }:</strong> ${formatOrderItemsText(order.items)}</p>
-      <p style="margin-bottom: 4px;"><strong>${t.totalLabel}:</strong> ৳${
-    order.total
-  }</p>
-      <p style="margin-bottom: 4px;"><strong>${t.addressLabel}:</strong> ${
-    order.address
-  }</p>
-      <p style="font-size: 0.8rem; color: var(--text-muted);"><strong>${
-        t.dateLabel
-      }:</strong> ${order.date}</p>
+      <p style="margin-bottom:4px;"><strong>${t.itemsLabel}:</strong> ${itemsText}</p>
+      <p style="margin-bottom:4px;"><strong>${t.totalLabel}:</strong> ৳${order.total}</p>
+      <p style="margin-bottom:4px;"><strong>${t.addressLabel}:</strong> ${order.address}</p>
+      <p style="font-size:0.8rem;color:var(--text-muted);"><strong>${t.dateLabel}:</strong> ${order.date}</p>
     </div>
   `;
 }
 
 window.renderCustomerOrdersView = function (mode, titleEl, bodyEl, lang) {
-  const activeLang = lang || currentLang;
-  const t = translations[activeLang] || translations.en;
+  const t = translations[lang || currentLang] || translations.en;
   const modal = document.getElementById('customerOrdersModal');
   if (modal) modal.dataset.currentMode = mode;
-
   const orders = getCustomerOrders();
-
   if (mode === 'history') {
     titleEl.textContent = t.historyTitle;
     const historyOrders = orders.filter((ord) =>
       isFinalOrHistoryStatus(ord.status)
     );
-
-    if (historyOrders.length === 0) {
-      bodyEl.innerHTML = `<p style="color: var(--text-muted);">${t.noHistoryOrders}</p>`;
-      return;
-    }
-
-    const cardsHtml = historyOrders
-      .map((ord) => renderOrderCardHtml(ord, t))
-      .join('');
-
-    bodyEl.innerHTML = `
-      ${cardsHtml}
-      <button
-        type="button"
-        class="btn-secondary full-width"
-        style="margin-top: 8px;"
-        onclick="clearCustomerOrdersHistory()"
-      >
-        ${t.clearHistoryBtn}
-      </button>
-    `;
+    bodyEl.innerHTML = historyOrders.length
+      ? `${historyOrders
+          .map((o) => renderOrderCardHtml(o, t))
+          .join(
+            ''
+          )}<button type="button" class="btn-secondary full-width" style="margin-top:8px;" onclick="clearCustomerOrdersHistory()">${
+          t.clearHistoryBtn
+        }</button>`
+      : `<p style="color:var(--text-muted);">${t.noHistoryOrders}</p>`;
   } else {
     titleEl.textContent = t.myOrdersTitle;
     const activeOrders = orders.filter(
       (ord) => !isFinalOrHistoryStatus(ord.status)
     );
-
-    if (activeOrders.length === 0) {
-      bodyEl.innerHTML = `<p style="color: var(--text-muted);">${t.noActiveOrders}</p>`;
-      return;
-    }
-
-    bodyEl.innerHTML = activeOrders
-      .map((ord) => renderOrderCardHtml(ord, t))
-      .join('');
+    bodyEl.innerHTML = activeOrders.length
+      ? activeOrders.map((o) => renderOrderCardHtml(o, t)).join('')
+      : `<p style="color:var(--text-muted);">${t.noActiveOrders}</p>`;
   }
 };
 
-// Render Menu Products: Shahi Doi -> Special Doi -> Tok Doi side by side
 function renderProducts() {
   const productGrid = document.getElementById('productGrid');
   if (!productGrid) return;
   productGrid.innerHTML = '';
-
-  const displayOrderIds = [4, 1, 3];
-  const orderedProducts = displayOrderIds
-    .map((id) => products.find((p) => p.id === id))
-    .filter(Boolean);
-
-  orderedProducts.forEach((product) => {
+  const btnText = translations[currentLang].addToCartBtn;
+  products.forEach((product) => {
     const name = currentLang === 'bn' ? product.nameBn : product.nameEn;
     const weight = currentLang === 'bn' ? product.weightBn : product.weightEn;
     const desc = currentLang === 'bn' ? product.descBn : product.descEn;
-    const btnText = translations[currentLang].addToCartBtn;
-
     const card = document.createElement('div');
     card.className = 'product-card';
     card.innerHTML = `
-      <img src="${product.image}" alt="${name}" onerror="this.src='https://images.unsplash.com/photo-1589301760014-d929f3979dbc?auto=format&fit=crop&w=600&q=80'" />
+      <img src="${product.image}" alt="${name}" onerror="this.src='${FALLBACK_DOI_IMAGE}'" />
       <div class="product-info">
         <div>
           <div class="product-weight">${weight}</div>
@@ -976,7 +758,7 @@ function renderProducts() {
         </div>
         <div class="product-bottom">
           <span class="price">৳${product.price}</span>
-          <button class="add-btn" onclick="addToCart(${product.id})">${btnText}</button>
+          <button type="button" class="add-btn" onclick="addToCart(${product.id})">${btnText}</button>
         </div>
       </div>
     `;
@@ -988,51 +770,38 @@ function refreshPaymentToggleHint() {
   const hintEl = document.getElementById('paymentToggleHint');
   const box = document.getElementById('easyPaymentBox');
   const t = translations[currentLang] || translations.en;
-  if (hintEl) {
-    const isOpen = box?.classList.contains('open');
-    hintEl.textContent = isOpen ? t.payHideHint : t.payClickHint;
-  }
+  if (hintEl)
+    hintEl.textContent = box?.classList.contains('open')
+      ? t.payHideHint
+      : t.payClickHint;
 }
 window.refreshPaymentToggleHint = refreshPaymentToggleHint;
 
-// Language Switcher Function
 function changeLanguage(lang) {
   currentLang = lang;
   localStorage.setItem('lang', lang);
   const t = translations[lang];
-
-  ['enLangBtn', 'desktopEnLangBtn'].forEach((id) => {
-    const btn = document.getElementById(id);
-    if (btn) btn.classList.toggle('active', lang === 'en');
-  });
-
-  ['bnLangBtn', 'desktopBnLangBtn'].forEach((id) => {
-    const btn = document.getElementById(id);
-    if (btn) btn.classList.toggle('active', lang === 'bn');
-  });
-
+  ['enLangBtn', 'desktopEnLangBtn'].forEach((id) =>
+    document.getElementById(id)?.classList.toggle('active', lang === 'en')
+  );
+  ['bnLangBtn', 'desktopBnLangBtn'].forEach((id) =>
+    document.getElementById(id)?.classList.toggle('active', lang === 'bn')
+  );
   document.querySelectorAll('[data-translate]').forEach((el) => {
     const key = el.getAttribute('data-translate');
-    if (key === 'payClickHint') {
-      refreshPaymentToggleHint();
-    } else if (t[key]) {
-      el.innerHTML = t[key];
-    }
+    if (key === 'payClickHint') refreshPaymentToggleHint();
+    else if (t[key]) el.innerHTML = t[key];
   });
-
   document.querySelectorAll('[data-translate-placeholder]').forEach((el) => {
     const key = el.getAttribute('data-translate-placeholder');
-    if (t[key]) {
-      el.placeholder = t[key];
-    }
+    if (t[key]) el.placeholder = t[key];
   });
-
+  renderLiveTicker();
   renderProducts();
   updateCartUI();
   updateCustomerOrderBadges();
 }
 
-// Theme Sync Helper
 function applyTheme(theme) {
   const isDark = theme === 'dark';
   document.documentElement.setAttribute(
@@ -1040,67 +809,52 @@ function applyTheme(theme) {
     isDark ? 'dark' : 'light'
   );
   localStorage.setItem('theme', isDark ? 'dark' : 'light');
-
-  const darkModeToggle = document.getElementById('darkModeToggle');
-  if (darkModeToggle) darkModeToggle.checked = isDark;
-
-  const desktopThemeBtn = document.getElementById('desktopThemeBtn');
-  if (desktopThemeBtn) {
-    desktopThemeBtn.textContent = isDark ? '☀️' : '🌙';
-  }
+  const toggle = document.getElementById('darkModeToggle');
+  if (toggle) toggle.checked = isDark;
+  const btn = document.getElementById('desktopThemeBtn');
+  if (btn) btn.textContent = isDark ? '☀️' : '🌙';
 }
 
-const darkModeToggle = document.getElementById('darkModeToggle');
-if (darkModeToggle) {
-  darkModeToggle.addEventListener('change', function () {
+document
+  .getElementById('darkModeToggle')
+  ?.addEventListener('change', function () {
     applyTheme(this.checked ? 'dark' : 'light');
   });
-}
-
-const desktopThemeBtn = document.getElementById('desktopThemeBtn');
-if (desktopThemeBtn) {
-  desktopThemeBtn.addEventListener('click', function () {
-    const isCurrentlyDark =
-      document.documentElement.getAttribute('data-theme') === 'dark';
-    applyTheme(isCurrentlyDark ? 'light' : 'dark');
+document
+  .getElementById('desktopThemeBtn')
+  ?.addEventListener('click', function () {
+    applyTheme(
+      document.documentElement.getAttribute('data-theme') === 'dark'
+        ? 'light'
+        : 'dark'
+    );
   });
-}
 
-// Cart Functions
 function addToCart(productId) {
   const item = products.find((p) => p.id === productId);
+  if (!item) return;
   const existing = cart.find((c) => c.id === productId);
-
-  if (existing) {
-    existing.qty += 1;
-  } else {
-    cart.push({ ...item, qty: 1 });
-  }
+  if (existing) existing.qty += 1;
+  else cart.push({ ...item, qty: 1 });
   updateCartUI();
   openCart();
 }
 
 function addShahiComboToCart() {
-  const shahiProduct = products.find((p) => p.id === 4);
-  if (!shahiProduct) return;
-
-  const existing = cart.find((c) => c.id === 4);
-  if (existing) {
-    existing.qty += 3;
-  } else {
-    cart.push({ ...shahiProduct, qty: 3 });
-  }
+  const shahi = products.find((p) => p.id === 1);
+  if (!shahi) return;
+  const existing = cart.find((c) => c.id === 1);
+  if (existing) existing.qty += 3;
+  else cart.push({ ...shahi, qty: 3 });
   updateCartUI();
   openCart();
 }
 
 function changeQty(productId, delta) {
-  const index = cart.findIndex((c) => c.id === productId);
-  if (index > -1) {
-    cart[index].qty += delta;
-    if (cart[index].qty <= 0) {
-      cart.splice(index, 1);
-    }
+  const idx = cart.findIndex((c) => c.id === productId);
+  if (idx > -1) {
+    cart[idx].qty += delta;
+    if (cart[idx].qty <= 0) cart.splice(idx, 1);
   }
   updateCartUI();
 }
@@ -1108,9 +862,9 @@ function changeQty(productId, delta) {
 function updateCartUI() {
   const cartItemsEl = document.getElementById('cartItems');
   const cartCountEl = document.getElementById('cartCount');
-  const subtotalText = document.getElementById('subtotalText');
-  const deliveryFeeTextEl = document.getElementById('deliveryFeeText');
-  const totalText = document.getElementById('totalText');
+  const subtotalEl = document.getElementById('subtotalText');
+  const deliveryEl = document.getElementById('deliveryFeeText');
+  const totalEl = document.getElementById('totalText');
   const t = translations[currentLang];
 
   const totalCount = cart.reduce((sum, item) => sum + item.qty, 0);
@@ -1118,199 +872,90 @@ function updateCartUI() {
   const activeFee = subtotal > 0 ? currentDeliveryFee : 0;
 
   if (cartCountEl) cartCountEl.textContent = totalCount;
-  if (subtotalText) subtotalText.textContent = `৳${subtotal}`;
-  if (deliveryFeeTextEl) {
-    deliveryFeeTextEl.textContent = formatDeliveryChargeLabel(
+  if (subtotalEl) subtotalEl.textContent = `৳${subtotal}`;
+  if (deliveryEl)
+    deliveryEl.textContent = formatDeliveryChargeLabel(
       currentDeliveryFee,
       currentLang
     );
-  }
-  if (totalText) {
-    totalText.textContent = `৳${
+  if (totalEl)
+    totalEl.textContent = `৳${
       subtotal > 0 ? subtotal + activeFee : currentDeliveryFee
     }`;
-  }
 
   if (!cartItemsEl) return;
-
-  if (cart.length === 0) {
+  if (!cart.length) {
     cartItemsEl.innerHTML = `<p class="empty-msg">${t.emptyCartMsg}</p>`;
     return;
   }
-
   cartItemsEl.innerHTML = cart
     .map(
       (item) => `
-      <div class="cart-item">
-        <div>
-          <strong>${
-            currentLang === 'bn' ? item.nameBn : item.nameEn
-          }</strong><br />
-          <small>${currentLang === 'bn' ? item.weightBn : item.weightEn} — ৳${
+    <div class="cart-item">
+      <div>
+        <strong>${
+          currentLang === 'bn' ? item.nameBn : item.nameEn
+        }</strong><br />
+        <small>${currentLang === 'bn' ? item.weightBn : item.weightEn} — ৳${
         item.price * item.qty
       }</small>
-        </div>
-        <div class="qty-controls">
-          <button type="button" onclick="changeQty(${item.id}, -1)">-</button>
-          <span>${item.qty}</span>
-          <button type="button" onclick="changeQty(${item.id}, 1)">+</button>
-        </div>
       </div>
-    `
+      <div class="qty-controls">
+        <button type="button" onclick="changeQty(${item.id}, -1)">-</button>
+        <span>${item.qty}</span>
+        <button type="button" onclick="changeQty(${item.id}, 1)">+</button>
+      </div>
+    </div>
+  `
     )
     .join('');
 }
 
-// Cart Drawer Toggles
 const cartDrawer = document.getElementById('cartDrawer');
 const cartOverlay = document.getElementById('cartOverlay');
-
 function openCart() {
-  if (cartDrawer) cartDrawer.classList.add('open');
-  if (cartOverlay) cartOverlay.classList.add('open');
+  cartDrawer?.classList.add('open');
+  cartOverlay?.classList.add('open');
 }
-
 function closeCart() {
-  if (cartDrawer) cartDrawer.classList.remove('open');
-  if (cartOverlay) cartOverlay.classList.remove('open');
+  cartDrawer?.classList.remove('open');
+  cartOverlay?.classList.remove('open');
 }
+document.getElementById('openCartBtn')?.addEventListener('click', openCart);
+document.getElementById('closeCartBtn')?.addEventListener('click', closeCart);
+cartOverlay?.addEventListener('click', closeCart);
 
-const openCartBtn = document.getElementById('openCartBtn');
-const closeCartBtn = document.getElementById('closeCartBtn');
-
-if (openCartBtn) openCartBtn.addEventListener('click', openCart);
-if (closeCartBtn) closeCartBtn.addEventListener('click', closeCart);
-if (cartOverlay) cartOverlay.addEventListener('click', closeCart);
-
-// Side Menu Drawer Toggles
 const sideMenuDrawer = document.getElementById('sideMenuDrawer');
 const sideMenuOverlay = document.getElementById('sideMenuOverlay');
-
 function openSideMenu() {
-  if (sideMenuDrawer) sideMenuDrawer.classList.add('open');
-  if (sideMenuOverlay) sideMenuOverlay.classList.add('open');
+  sideMenuDrawer?.classList.add('open');
+  sideMenuOverlay?.classList.add('open');
 }
-
 function closeSideMenu() {
-  if (sideMenuDrawer) sideMenuDrawer.classList.remove('open');
-  if (sideMenuOverlay) sideMenuOverlay.classList.remove('open');
+  sideMenuDrawer?.classList.remove('open');
+  sideMenuOverlay?.classList.remove('open');
 }
+document.getElementById('openMenuBtn')?.addEventListener('click', openSideMenu);
+document
+  .getElementById('closeMenuBtn')
+  ?.addEventListener('click', closeSideMenu);
+sideMenuOverlay?.addEventListener('click', closeSideMenu);
 
-const openMenuBtn = document.getElementById('openMenuBtn');
-const closeMenuBtn = document.getElementById('closeMenuBtn');
-
-if (openMenuBtn) openMenuBtn.addEventListener('click', openSideMenu);
-if (closeMenuBtn) closeMenuBtn.addEventListener('click', closeSideMenu);
-if (sideMenuOverlay) sideMenuOverlay.addEventListener('click', closeSideMenu);
-
-// Live Validation, Delivery Fee Sync & Realtime Status Sync
 window.addEventListener('DOMContentLoaded', () => {
-  const savedTheme = localStorage.getItem('theme') || 'light';
-  applyTheme(savedTheme);
+  applyTheme(localStorage.getItem('theme') || 'light');
+  renderLiveTicker();
   renderProducts();
   changeLanguage(currentLang);
   updateCustomerOrderBadges();
   attachRealtimeListenersForCustomerOrders();
   attachDeliveryFeeListener();
-
-  const firstNameInput = document.getElementById('custFirstName');
-  const lastNameInput = document.getElementById('custLastName');
-  const countrySelect = document.getElementById('countryCodeSelect');
-  const phoneInput = document.getElementById('custPhone');
-  const addressInput = document.getElementById('custAddress');
-
-  const firstNameError = document.getElementById('firstNameError');
-  const lastNameError = document.getElementById('lastNameError');
-  const phoneError = document.getElementById('phoneError');
-  const addressError = document.getElementById('addressError');
-
-  if (countrySelect && phoneInput) {
-    countrySelect.addEventListener('change', () => {
-      const code = countrySelect.value;
-      if (code === '+880') {
-        phoneInput.placeholder = '017XXXXXXXX';
-      } else if (code === '+91' || code === '+1') {
-        phoneInput.placeholder = '9876543210';
-      } else if (code === '+966' || code === '+971') {
-        phoneInput.placeholder = '5XXXXXXXX';
-      } else {
-        phoneInput.placeholder = 'XXXXXXXX';
-      }
-
-      if (phoneInput.value.trim()) {
-        setFieldValidationState(
-          phoneInput,
-          phoneError,
-          validateInternationalPhone(code, phoneInput.value)
-        );
-      }
-    });
-  }
-
-  if (phoneInput) {
-    phoneInput.addEventListener('input', () => {
-      phoneInput.value = phoneInput.value.replace(/[^\d]/g, '').slice(0, 14);
-      if (phoneError.textContent) {
-        setFieldValidationState(
-          phoneInput,
-          phoneError,
-          validateInternationalPhone(
-            countrySelect ? countrySelect.value : '+880',
-            phoneInput.value
-          )
-        );
-      }
-    });
-  }
-
-  if (firstNameInput) {
-    firstNameInput.addEventListener('blur', () => {
-      setFieldValidationState(
-        firstNameInput,
-        firstNameError,
-        validatePersonName(firstNameInput.value, 'first')
-      );
-    });
-  }
-
-  if (lastNameInput) {
-    lastNameInput.addEventListener('blur', () => {
-      setFieldValidationState(
-        lastNameInput,
-        lastNameError,
-        validatePersonName(lastNameInput.value, 'last')
-      );
-    });
-  }
-
-  if (addressInput) {
-    addressInput.addEventListener('blur', () => {
-      setFieldValidationState(
-        addressInput,
-        addressError,
-        validateDeliveryAddress(addressInput.value)
-      );
-    });
-  }
-
-  [firstNameInput, lastNameInput, countrySelect, phoneInput, addressInput]
-    .filter(Boolean)
-    .forEach((field) => {
-      field.addEventListener('focus', () => {
-        setTimeout(() => {
-          field.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        }, 260);
-      });
-    });
 });
 
-// Checkout & Order Submission
-const checkoutForm = document.getElementById('checkoutForm');
-if (checkoutForm) {
-  checkoutForm.addEventListener('submit', async function (e) {
+document
+  .getElementById('checkoutForm')
+  ?.addEventListener('submit', async function (e) {
     e.preventDefault();
-
-    if (cart.length === 0) {
+    if (!cart.length) {
       alert(
         currentLang === 'bn'
           ? 'দয়া করে কার্টে অন্তত একটি পণ্য যোগ করুন।'
@@ -1319,72 +964,57 @@ if (checkoutForm) {
       return;
     }
 
-    if (
-      typeof Notification !== 'undefined' &&
-      Notification.permission === 'default'
-    ) {
-      Notification.requestPermission().catch(() => {});
-    }
-
     const firstNameInput = document.getElementById('custFirstName');
     const lastNameInput = document.getElementById('custLastName');
     const countrySelect = document.getElementById('countryCodeSelect');
     const phoneInput = document.getElementById('custPhone');
     const addressInput = document.getElementById('custAddress');
 
-    const firstNameError = document.getElementById('firstNameError');
-    const lastNameError = document.getElementById('lastNameError');
-    const phoneError = document.getElementById('phoneError');
-    const addressError = document.getElementById('addressError');
-
     const firstRes = validatePersonName(firstNameInput.value, 'first');
     const lastRes = validatePersonName(lastNameInput.value, 'last');
     const phoneRes = validateInternationalPhone(
-      countrySelect ? countrySelect.value : '+880',
+      countrySelect?.value || '+880',
       phoneInput.value
     );
     const addrRes = validateDeliveryAddress(addressInput.value);
 
-    setFieldValidationState(firstNameInput, firstNameError, firstRes);
-    setFieldValidationState(lastNameInput, lastNameError, lastRes);
-    setFieldValidationState(phoneInput, phoneError, phoneRes);
-    setFieldValidationState(addressInput, addressError, addrRes);
+    setFieldValidationState(
+      firstNameInput,
+      document.getElementById('firstNameError'),
+      firstRes
+    );
+    setFieldValidationState(
+      lastNameInput,
+      document.getElementById('lastNameError'),
+      lastRes
+    );
+    setFieldValidationState(
+      phoneInput,
+      document.getElementById('phoneError'),
+      phoneRes
+    );
+    setFieldValidationState(
+      addressInput,
+      document.getElementById('addressError'),
+      addrRes
+    );
 
-    if (!firstRes.valid) {
-      firstNameInput.focus();
+    if (!firstRes.valid || !lastRes.valid || !phoneRes.valid || !addrRes.valid)
       return;
-    }
-    if (!lastRes.valid) {
-      lastNameInput.focus();
-      return;
-    }
-    if (!phoneRes.valid) {
-      phoneInput.focus();
-      return;
-    }
-    if (!addrRes.valid) {
-      addressInput.focus();
-      return;
-    }
 
     const fullName = `${firstRes.formatted} ${lastRes.formatted}`;
-    const fullPhone = phoneRes.formatted;
-    const cleanAddress = addrRes.formatted;
-
     const subtotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
     const total = subtotal + currentDeliveryFee;
-
-    const randomNum = Math.floor(1000 + Math.random() * 9000);
-    const orderId = `#TCP-${randomNum}`;
+    const orderId = `#TCP-${Math.floor(1000 + Math.random() * 9000)}`;
 
     const newOrder = {
       orderId,
       firstName: firstRes.formatted,
       lastName: lastRes.formatted,
       name: fullName,
-      countryCode: countrySelect ? countrySelect.value : '+880',
-      phone: fullPhone,
-      address: cleanAddress,
+      countryCode: countrySelect?.value || '+880',
+      phone: phoneRes.formatted,
+      address: addrRes.formatted,
       items: cart.map((item) => ({
         name: currentLang === 'bn' ? item.nameBn : item.nameEn,
         qty: item.qty,
@@ -1405,8 +1035,8 @@ if (checkoutForm) {
 
     document.getElementById('modalOrderId').textContent = orderId;
     document.getElementById('modalCustName').textContent = fullName;
-    document.getElementById('modalCustPhone').textContent = fullPhone;
-    document.getElementById('modalCustAddress').textContent = cleanAddress;
+    document.getElementById('modalCustPhone').textContent = phoneRes.formatted;
+    document.getElementById('modalCustAddress').textContent = addrRes.formatted;
     document.getElementById('modalTotalAmount').textContent = `৳${total}`;
 
     closeCart();
@@ -1415,20 +1045,13 @@ if (checkoutForm) {
 
     cart = [];
     updateCartUI();
-    checkoutForm.reset();
-    [firstNameError, lastNameError, phoneError, addressError].forEach((el) => {
-      if (el) el.textContent = '';
-    });
+    this.reset();
   });
-}
 
-// Success Modal Close Functions
 function closeSuccessModal() {
   document.getElementById('successModal').style.display = 'none';
   document.getElementById('successModalOverlay').style.display = 'none';
 }
-
-const successModalOverlay = document.getElementById('successModalOverlay');
-if (successModalOverlay) {
-  successModalOverlay.addEventListener('click', closeSuccessModal);
-}
+document
+  .getElementById('successModalOverlay')
+  ?.addEventListener('click', closeSuccessModal);
